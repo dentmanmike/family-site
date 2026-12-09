@@ -1,6 +1,6 @@
 # Miller Family portal — home-only uploads
 
-Cloudflare Pages serves the existing family portal and business page. Authenticated uploads are forwarded through a Cloudflare Tunnel to a loopback-only Node.js receiver on the home Windows computer. Uploaded file contents are NOT written to R2 or another cloud object store. Cloudflare processes the HTTPS request in transit; this is not end-to-end encryption that hides file contents from Cloudflare.
+Cloudflare Pages serves the existing family portal. The former `/michael/` business page is retired: its static content is removed and directory-scoped middleware returns HTTP 410. The offline Little Glitch IT project was archived on the owner's Windows desktop before removal. Authenticated uploads are forwarded through a Cloudflare Tunnel to a loopback-only Node.js receiver on the home Windows computer. Uploaded file contents are NOT written to R2 or another cloud object store. Cloudflare processes the HTTPS request in transit; this is not end-to-end encryption that hides file contents from Cloudflare.
 
 ## Cloudflare Pages
 
@@ -27,4 +27,4 @@ Signed seven-day sessions use Secure, HttpOnly, SameSite=Strict cookies; POSTs r
 
 ## Checks
 
-Run `npm test`. Tests include real loopback/filesystem receiver integration plus Pages signing, cloud-write prohibition, request size limits, receipt validation, UI confirmation, and preservation of the existing business page. Deployment acceptance also requires a real authenticated website upload and a SHA256 readback from the Windows destination, plus a home-offline failure check.
+Run `npm test`. Tests include real loopback/filesystem receiver integration plus Pages signing, cloud-write prohibition, request size limits, receipt validation, UI confirmation, and retirement of the business route. For the retirement release, verify live GET/HEAD responses for `/michael`, `/michael/`, `/michael/index.html` and a descendant path, along with the unaffected portal and authenticated file access. Releases changing uploads also require a real authenticated website upload and a SHA256 readback from the Windows destination, plus a home-offline failure check.
