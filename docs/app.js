@@ -225,7 +225,9 @@ $('show-password').addEventListener('click', () => { const show = $('password').
 $('login-form').addEventListener('submit', async event => {
  event.preventDefault(); if (authPending) return; setAuthPending(true); status('login-status', 'Signing you in…');
  try { const response = await fetch('/auth', {method:'POST', body:new FormData(event.target)});
- if (!response.ok) { status('login-status', response.status === 401 ? 'That username or password wasn’t recognized. Please try again.' : 'Sign-in is unavailable right now. Please try again later.', true); return; }
+ if (!response.ok) { let message = response.status === 401 ? 'That username or password wasn’t recognized. Please try again.' : 'Sign-in is unavailable right now. Please try again later.';
+ if (response.status === 429) { const seconds = Number(response.headers?.get('Retry-After')); const minutes = Number.isFinite(seconds) && seconds > 0 && seconds <= 900 ? Math.ceil(seconds / 60) : 15; message = `Too many sign-in attempts. Please wait ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} before trying again.`; }
+ status('login-status', message, true); return; }
  $('password').value = ''; status('login-status', ''); view(true); $('member-view').querySelector('h1').setAttribute('tabindex','-1'); $('member-view').querySelector('h1').focus();
  } catch { status('login-status', 'Could not connect. Check your connection and try again.', true); } finally { setAuthPending(false); }
 });

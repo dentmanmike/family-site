@@ -1,3 +1,4 @@
+import {securityDB} from './helpers/security-db.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
@@ -10,11 +11,12 @@ const names = ['Charlie', 'Abigail', 'Olivia', 'Katie'];
 const pepper = 'a7'.repeat(32);
 async function fixture() {
  const users = Object.fromEntries(await Promise.all(names.map(async (name, i) => [name, await createMemberPassword(name, `fixture-member-${i}`, pepper)])));
- return {...owner, FAMILY_PASSWORD_KEY:pepper, FAMILY_USERS_JSON:JSON.stringify(users)};
+ return {...owner, SECURITY_DB:securityDB(), FAMILY_PASSWORD_KEY:pepper, FAMILY_USERS_JSON:JSON.stringify(users)};
 }
+let client = 0;
 function login(env, username, password, origin = 'https://family.example') {
  const form = new FormData(); form.set('username', username); form.set('password', password);
- return auth({env, request:new Request('https://family.example/auth', {method:'POST', headers:{Origin:origin}, body:form})});
+ return auth({env, request:new Request('https://family.example/auth', {method:'POST', headers:{Origin:origin,'CF-Connecting-IP':`192.0.2.${++client}`}, body:form})});
 }
 test('malformed optional member configuration disables login and session authorization', async () => {
  const valid = await fixture();
