@@ -23,6 +23,15 @@ function setup(route, extras = {}) {
   return {get,calls,fire,blobs,revoked};
 }
 function descendants(node) {return [node,...node.children.flatMap(descendants)];}
+test('rate-limited sign-in explains the wait without exposing private content or disabling retries',async()=>{
+ const ui=setup((path,options)=>path==='/auth'&&options?.method==='POST'?{ok:false,status:429,headers:{get:()=> '900'}}:{ok:false,status:401});
+ ui.get('member-view').hidden=true; // Matches the initial hidden attribute in index.html.
+ await settle();await ui.fire('login-form','submit');
+ assert.match(ui.get('login-status').textContent,/too many sign.in attempts/i);
+ assert.match(ui.get('login-status').textContent,/15 minutes/i);
+ assert.equal(ui.get('member-view').hidden,true);
+ assert.equal(ui.get('sign-in').disabled,false);
+});
 test('failed Refresh clears stale pagination so Load more cannot skip the first page',async()=>{
  let failed=false;
  const ui=setup(path=>path==='/auth'?ok({}):failed?{ok:false,status:503}:ok({files:[file()],nextCursor:'old_page_2'}));
